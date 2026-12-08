@@ -8,7 +8,6 @@
 - `api/data.js` — البيانات (Upstash Redis عبر REST) + تحقق `ADMIN_PASSWORD` + إرسال الإشعارات عند الحفظ.
 - `api/push.js` — إشعارات الويب: `GET` للحالة، و`POST` للاشتراك/الإلغاء/الإرسال التجريبي.
 - `api/chat.js` — المساعد الذكي (طبقات: قاعدة معرفة ← إعدادات الموقع ← مزوّد AI مجاني).
-- `api/facebook.js` — مزامنة منشورات صفحة فيسبوك عبر Graph API + كاش Redis تحت `rm:fb:posts`.
 - `lib/img.js` — `snapshotImage(url)`: تحوّل رابط الصورة الخارجي إلى data URL وقت الحفظ (حد ٥٥٠KB) لأن روابط فيسبوك تنتهي صلاحيتها.
 - `lib/push.js` — منطق الإشعارات المشترك (تخزين + إرسال عبر `web-push`).
 - `sw.js` — Service Worker للإشعارات فقط (لا تخزين مؤقت offline).
@@ -20,8 +19,7 @@
 
 ## متغيّرات البيئة (Vercel)
 `KV_REST_API_URL`, `KV_REST_API_TOKEN` (أو `UPSTASH_REDIS_REST_URL`/`_TOKEN`)،
-`ADMIN_PASSWORD`، `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (اختياري)،
-`FB_PAGE_ID`, `FB_PAGE_TOKEN` (واختياريًا `FB_POSTS_LIMIT`, `FB_CACHE_SECONDS`, `FB_GRAPH_VERSION`).
+`ADMIN_PASSWORD`، `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (اختياري).
 
 ## قواعد التعديل
 - كل شيء في ملف واحد: عدّل `index.html` مباشرةً، وحافظ على النمط المضغوط الموجود.
@@ -34,7 +32,6 @@
 - أزرار RTL العائمة (يمين): `#chatFab` أسفل (bottom 20px)، `#locFab` فوقه (84px)، `#notifFab` أعلىهم (148px). في الجوال: 18px / 74px / 128px.
 - بيانات التواصل تُبنى من `S.settings` عبر `renderContact()` داخل كتلة `.ft-contact` في الفوتر (`#contact`)، تظهر كأيقونات دائرية قابلة للنقر (واتساب / فيسبوك / انستجرام / الخريطة) أسفل سطر «Developed by». لا يوجد قسم صفحة ولا رابط في شريط التنقل؛ رابط `#contact` في بطاقة الرئيسية وردود المساعد يمرّر للفوتر عبر `route()`.
 - ردود المساعد تُعيد روابط Markdown `[النص](#contact)`؛ الواجهة تحوّلها لروابط قابلة للنقر (دالة `add` في `#chatLog`).
-- قسم فيسبوك `#fb`: يظهر رابطه `#fbNav` وبطاقته `#fbCard` فقط عند وجود منشورات؛ عند غياب `FB_PAGE_ID`/`FB_PAGE_TOKEN` يختفيان تمامًا. الكاش ٥ دقائق، والتحديث من `refreshFB()` عند الفتح وكل ٥ دقائق، مع تدهور آمن لآخر نسخة محفوظة.
 
 ## قاعدة معرفة المساعد (`api/kb.js`)
 - `matchKnowledge` في `api/chat.js` يستخدم `fold()` (تجريد «ال» وحروف الجر: وال/فال/بال/كال/لل) ليتطابق مع العامية المصرية («كام حرف للاقلاب»).

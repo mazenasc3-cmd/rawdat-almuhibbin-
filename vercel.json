@@ -9,9 +9,6 @@
     },
     "api/data.js": {
       "maxDuration": 30
-    },
-    "api/facebook.js": {
-      "maxDuration": 30
     }
   },
   "headers": [
@@ -27,12 +24,6 @@
           "value": "/"
         }
       ]
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/facebook",
-      "schedule": "0 3 * * *"
     }
   ]
 }
