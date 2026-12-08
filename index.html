@@ -548,7 +548,8 @@ function form(coll,rec){
         d[k]=t==='num'?(+v||0):v.trim()}
       if(coll==='posts'&&!rec)d.ts=Date.now();
       if(coll==='events'&&!rec)d.ts=Date.now();
-      await api({op:'put',coll,item:{...(rec||{}),...d}});await refresh(true);m.remove();
+      const res=await api({op:'put',coll,item:{...(rec||{}),...d}});await refresh(true);m.remove();
+      if(res&&res.warn==='img-too-large')alert('الصورة كبيرة فحفظنا الرابط زي ما هو، وممكن ينتهي لاحقًا وتختفي. الأفضل ارفع الصورة من الجهاز (زر اختيار الملف) عشان تفضل دائمة.');
     }catch(e){alert('تعذر الحفظ: '+(e.message||e.code))}
   };
 }

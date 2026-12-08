@@ -1,5 +1,6 @@
 // خادم صغير على Vercel: يحفظ البيانات في Redis (Upstash) ويتحقق من كلمة سر المشرف
 import { pushConfigured, sendToAll } from '../lib/push.js';
+import { snapshotImage } from '../lib/img.js';
 
 const U = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const T = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -52,12 +53,18 @@ export default async (req, res) => {
     if (b.op === 'put') {
       const it = b.item || {};
       const isNew = !it.id;
+      let warn = '';
+      if (typeof it.img === 'string' && /^https?:\/\//i.test(it.img)) {
+        const snap = await snapshotImage(it.img);
+        it.img = snap.value;
+        if (snap.tooLarge) warn = 'img-too-large';
+      }
       it.id = it.id || (c === 'settings' ? 'site' : Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
       const s = JSON.stringify(it);
       if (s.length > 900000) return res.status(413).json({ error: 'too-large' });
       await kv([['HSET', 'rm:' + c, it.id, s]]);
       await notify(c, it, isNew);
-      return res.json({ ok: 1, id: it.id });
+      return res.json(warn ? { ok: 1, id: it.id, warn } : { ok: 1, id: it.id });
     }
     res.status(400).json({ error: 'op' });
   } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
